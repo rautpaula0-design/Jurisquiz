@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEX QUIZ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f4f9;
+      color: #17233c;
+    }
+    header {
+      background: #14284b;
+      color: white;
+      text-align: center;
+      padding: 28px 15px;
+    }
+    header h1 { margin: 0; font-size: 34px; letter-spacing: 3px; }
+    header p { margin-bottom: 0; color: #dce6f7; }
+    main {
+      max-width: 700px;
+      margin: 25px auto;
+      padding: 0 15px;
+    }
+    .card {
+      background: white;
+      padding: 22px;
+      margin-bottom: 18px;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px #17233c12;
+    }
+    h2 { margin-top: 0; }
+    label { display: block; margin: 12px 0 6px; font-weight: bold; }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccd4e0;
+      border-radius: 8px;
+      font-size: 16px;
+      background: white;
+    }
+    button {
+      background: #2456a6;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    button:disabled { background: #9aa8bd; }
+    .answer {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 9px 0;
+      background: #edf2fa;
+      color: #17233c;
+      border: 1px solid #d5deeb;
+    }
+    .answer:hover { background: #dce8fa; }
+    #feedback { font-weight: bold; margin-top: 12px; }
+    .hidden { display: none; }
+    li { margin: 8px 0; }
+    footer { text-align: center; padding: 20px; color: #65738a; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LEX QUIZ</h1>
+    <p>Testează-ți cunoștințele juridice!</p>
+  </header>
+
+  <main>
+    <section class="card" id="start">
+      <h2>Începe un test</h2>
+      <label for="player">Numele tău</label>
+      <input id="player" maxlength="25" placeholder="Scrie un nume sau pseudonim">
+
+      <label for="category">Materia</label>
+      <select id="category">
+        <option value="civil">Drept civil</option>
+        <option value="penal">Drept penal</option>
+        <option value="constitutional">Drept constituțional</option>
+        <option value="familiei">Dreptul familiei</option>
+        <option value="muncii">Dreptul muncii</option>
+      </select>
+
+      <label for="level">Dificultate</label>
+      <select id="level">
+        <option value="incepator">Începător</option>
+        <option value="mediu">Intermediar</option>
+        <option value="avansat">Avansat</option>
+      </select>
+
+      <button onclick="startQuiz()">Începe quiz-ul</button>
+    </section>
+
+    <section class="card hidden" id="quiz">
+      <p id="progress"></p>
+      <h2 id="question"></h2>
+      <div id="answers"></div>
+      <p id="feedback"></p>
+      <button id="next" class="hidden" onclick="nextQuestion()">Următoarea întrebare</button>
+    </section>
+
+    <section class="card hidden" id="result">
+      <h2>Rezultatul tău</h2>
+      <p id="score"></p>
+      <button onclick="location.reload()">Joacă din nou</button>
+    </section>
+
+    <section class="card">
+      <h2>Clasament pe acest dispozitiv</h2>
+      <ol id="leaderboard"></ol>
+      <p><small>Clasamentul este salvat doar în browserul acestui dispozitiv.</small></p>
+    </section>
+  </main>
+
+  <footer>LEX QUIZ · Platformă educațională</footer>
+
+  <script>
+    const questions = {
+      civil: {
+        incepator: [
+          {q:"Ce este o persoană fizică?", a:["Un om, ca subiect de drept","O societate comercială","O instituție publică"], c:0},
+          {q:"Ce reprezintă un contract?", a:["O înțelegere cu efecte juridice","O simplă opinie","O sancțiune penală"], c:0}
+        ],
+        mediu: [
+          {q:"Ce este capacitatea de exercițiu?", a:["Aptitudinea de a încheia acte juridice în nume propriu","Dreptul de a vota","Obligația de a plăti impozite"], c:0},
+          {q:"Ce principiu guvernează executarea obligațiilor civile?", a:["Buna-credință","Secretul absolut","Răspunderea penală"], c:0}
+        ],
+        avansat: [
+          {q:"Ce caracterizează nulitatea absolută?", a:["Protejează un interes general","Poate fi invocată doar de una dintre părți","Nu produce niciodată efecte"], c:0},
+          {q:"Ce este rezoluțiunea?", a:["Desființarea unui contract sinalagmatic pentru neexecutare","Încheierea unui contract nou","Transmiterea unei moșteniri"], c:0}
+        ]
+      },
+      penal: {
+        incepator: [
+          {q:"Care este scopul principal al dreptului penal?", a:["Apărarea valorilor sociale prin norme penale","Stabilirea prețurilor","Reglementarea căsătoriei"], c:0},
+          {q:"Ce este o infracțiune?", a:["O faptă prevăzută de legea penală, săvârșită cu vinovăție și nejustificată","Orice greșeală","Orice datorie"], c:0}
+        ],
+        mediu: [
+          {q:"Ce înseamnă vinovăția în dreptul penal?", a:["Atitudinea psihică față de faptă și urmările ei","Valoarea unui bun","O sancțiune civilă"], c:0},
+          {q:"Ce este tentativa?", a:["Punerea în executare a intenției de a săvârși infracțiunea, fără consumarea ei","O simplă intenție neexteriorizată","O faptă civilă"], c:0}
+        ],
+        avansat: [
+          {q:"Care este forma de vinovăție caracterizată prin prevederea rezultatului și acceptarea posibilității producerii lui?", a:["Intenția indirectă","Culpa cu prevedere","Intenția directă"], c:0},
+          {q:"Ce reprezintă pluralitatea de infracțiuni?", a:["Situația în care aceeași persoană săvârșește mai multe infracțiuni","Participarea mai multor martori","Existența mai multor instanțe"], c:0}
+        ]
+      },
+      constitutional: {
+        incepator: [
+          {q:"Care este legea fundamentală a României?", a:["Constituția","Codul civil","Codul muncii"], c:0},
+          {q:"Cum este definit statul român în Constituție?", a:["Stat național, suveran și independent, unitar și indivizibil","Stat federal","Monarhie absolută"], c:0}
+        ],
+        mediu: [
+          {q:"Cui aparține suveranitatea națională?", a:["Poporului român","Guvernului exclusiv","Instanțelor judecătorești"], c:0},
+          {q:"Care sunt cele trei puteri clasice în stat?", a:["Legislativă, executivă și judecătorească","Economică, socială și culturală","Locală, regională și europeană"], c:0}
+        ],
+        avansat: [
+          {q:"Ce rol are Curtea Constituțională?", a:["Garantul supremației Constituției","Conduce Guvernul","Adoptă bugetul"], c:0},
+          {q:"Ce principiu presupune respectarea Constituției și a legilor?", a:["Legalitatea","Oportunitatea politică","Imunitatea generală"], c:0}
+        ]
+      },
+      familiei: {
+        incepator: [
+          {q:"Ce reglementează dreptul familiei?", a:["Relațiile juridice de familie","Contractele comerciale exclusiv","Infracțiunile"], c:0},
+          {q:"Care este una dintre condițiile de fond ale căsătoriei?", a:["Consimțământul viitorilor soți","Aprobarea vecinilor","Existența unui contract de muncă"], c:0}
+        ],
+        mediu: [
+          {q:"Ce interes trebuie să primeze în luarea măsurilor privind copilul?", a:["Interesul superior al copilului","Interesul financiar al vecinilor","Interesul angajatorului"], c:0},
+          {q:"Ce reprezintă autoritatea părintească?", a:["Ansamblul drepturilor și îndatoririlor privind persoana și bunurile copilului","Un drept exclusiv al bunicilor","O sancțiune"], c:0}
+        ],
+        avansat: [
+          {q:"Ce este regimul comunității legale?", a:["Regimul matrimonial aplicabil în lipsa alegerii unui alt regim, în condițiile legii","Un regim fiscal","O formă de adopție"], c:0},
+          {q:"Ce presupune obligația legală de întreținere?", a:["Sprijin material în cazurile și condițiile prevăzute de lege","O donație obligatorie către stat","O pedeapsă"], c:0}
+        ]
+      },
+      muncii: {
+        incepator: [
+          {q:"Ce document stabilește raportul individual de muncă?", a:["Contractul individual de muncă","Contractul de vânzare","Actul de căsătorie"], c:0},
+          {q:"Cine este salariatul?", a:["Persoana fizică ce prestează muncă în baza unui contract individual de muncă","Orice client","Orice acționar"], c:0}
+        ],
+        mediu: [
+          {q:"Care este durata normală a timpului de muncă pentru salariații cu normă întreagă?", a:["8 ore pe zi și 40 de ore pe săptămână","10 ore pe zi și 60 pe săptămână","4 ore pe săptămână"], c:0},
+          {q:"Ce reprezintă concediul de odihnă?", a:["Un drept anual plătit al salariatului","O sancțiune disciplinară","O perioadă fără drepturi"], c:0}
+        ],
+        avansat: [
+          {q:"Ce principiu se aplică în interpretarea clauzelor contractului individual de muncă?", a:["În caz de îndoială, clauzele se interpretează în favoarea salariatului, potrivit legii","Întotdeauna în favoarea angajatorului","Nu se interpretează niciodată"], c:0},
+          {q:"Ce este concedierea?", a:["Încetarea contractului individual de muncă din inițiativa angajatorului, în condițiile legii","O suspendare automată","O promovare"], c:0}
+        ]
+      }
+    };
+
+    let selectedQuestions = [];
+    let current = 0;
+    let points = 0;
+    let playerName = "";
+
+    function startQuiz() {
+      playerName = document.getElementById("player").value.trim() || "Anonim";
+      const category = document.getElementById("category").value;
+      const level = document.getElementById("level").value;
+      selectedQuestions = questions[category][level];
+      current = 0;
+      points = 0;
+      document.getElementById("start").classList.add("hidden");
+      document.getElementById("quiz").classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const item = selectedQuestions[current];
+      document.getElementById("progress").textContent =
+        "Întrebarea " + (current + 1) + " din " + selectedQuestions.length;
+      document.getElementById("question").textContent = item.q;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("next").classList.add("hidden");
+      const area = document.getElementById("answers");
+      area.innerHTML = "";
+      item.a.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.textContent = answer;
+        button.onclick = () => chooseAnswer(index);
+        area.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(index) {
+      const correct = selectedQuestions[current].c;
+      const buttons = document.querySelectorAll(".answer");
+      buttons.forEach(button => button.disabled = true);
+      if (index === correct) {
+        points++;
+        document.getElementById("feedback").textContent = "Corect! Bravo!";
+      } else {
+        document.getElementById("feedback").textContent =
+          "Nu este corect. Răspunsul corect este: " +
+          selectedQuestions[current].a[correct];
+      }
+      document.getElementById("next").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      current++;
+      if (current < selectedQuestions.length) {
+        showQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      document.getElementById("quiz").classList.add("hidden");
+      document.getElementById("result").classList.remove("hidden");
+      document.getElementById("score").textContent =
+        playerName + ", ai obținut " + points + " din " +
+        selectedQuestions.length + " puncte.";
+      saveScore();
+    }
+
+    function saveScore() {
+      let scores = JSON.parse(localStorage.getItem("lexQuizScores") || "[]");
+      scores.push({name: playerName, score: points, total: selectedQuestions.length});
+      scores.sort((a,b) => b.score - a.score);
+      scores = scores.slice(0, 10);
+      localStorage.setItem("lexQuizScores", JSON.stringify(scores));
+      showLeaderboard();
+    }
+
+    function showLeaderboard() {
+      const scores = JSON.parse(localStorage.getItem("lexQuizScores") || "[]");
+      const list = document.getElementById("leaderboard");
+      list.innerHTML = "";
+      if (!scores.length) {
+        list.innerHTML = "<li>Nu există încă rezultate.</li>";
+        return;
+      }
+      scores.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item.name + " — " + item.score + "/" + item.total;
+        list.appendChild(li);
+      });
+    }
+
+    showLeaderboard();
+  </script>
+</body>
+</html>
